@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FitPitch diet monitor</title>
+<meta name="claude:search" content="A diet monitoring page that works out daily calories, protein, carbs, fat, fibre, water and vitamins from your body details, suggests Indian meals, and tracks meals and water eaten. Cricket-inspired green, red and yellow design.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef7f0;--card:#fff;--ink:#10251c;--pitch:#0f4d37;--ball:#c8102e;--sun:#ffb300;--line:#cfe3d5;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#081811;--card:#10271d;--ink:#e8f5ec;--line:#24473a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#081811;--card:#10271d;--ink:#e8f5ec;--line:#24473a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+header{background:radial-gradient(circle at 85% 30%,var(--ball) 0 70px,#fff 71px 74px,transparent 75px),repeating-linear-gradient(90deg,#0f4d37 0 60px,#126044 60px 120px);background-size:cover;color:#fff;padding:56px max(20px,calc(50% - 450px))}
+h1{font-size:clamp(2.2rem,7vw,4rem);line-height:1;margin:0 0 10px;font-weight:800;max-width:10em}
+main{max-width:940px;margin:auto;padding:20px}h2{margin:28px 0 10px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+label{font-size:.85rem;display:block}input,select{width:100%;padding:9px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+input[type=checkbox]{width:auto;margin-right:8px;accent-color:var(--pitch)}
+button{font:inherit;font-weight:800;border:0;border-radius:30px;padding:11px 22px;background:var(--sun);color:#10251c;cursor:pointer;margin:6px 6px 0 0}
+:focus-visible{outline:3px solid var(--ball)}
+.big{font-size:1.7rem;font-weight:800;border-top:5px solid var(--sun)}.big small{display:block;font-size:.85rem;font-weight:500}
+#heroes .card{background:var(--pitch);color:#fff;border-bottom:5px solid var(--ball)}
+progress{width:100%;height:14px;accent-color:var(--ball)}[hidden]{display:none!important}
+</style></head><body>
+<header id="hero"><h1>Play your diet like a test match</h1><p>Patience, discipline, one meal at a time.</p>
+<label style="max-width:320px">Add your favourite cricketer’s or athlete’s photo as the background<input type="file" id="photo" accept="image/*"></label></header>
+<main>
+<h2>Your details</h2>
+<div class="card"><div class="grid">
+<label>Age (18 or older)<input id="age" type="number" min="18" max="90"></label>
+<label>Gender<select id="sex"><option value="m">Male</option><option value="f">Female</option></select></label>
+<label>Body weight (kg)<input id="wt" type="number" min="30" max="250"></label>
+<label>Height (cm)<input id="ht" type="number" min="120" max="230"></label>
+<label>Physical activity<select id="act"><option value="1.2">Mostly sitting</option><option value="1.375">Light, 1–3 days a week</option><option value="1.55">Moderate, 3–5 days</option><option value="1.725">Heavy, 6–7 days</option></select></label>
+<label>Health condition<select id="cond"><option value="">None</option><option value="diab">Diabetes or prediabetes</option><option value="bp">High blood pressure</option><option value="heart">Heart disease or high cholesterol</option><option value="pcos">PCOS</option><option value="thy">Thyroid</option><option value="lac">Lactose intolerance</option><option value="piles">Piles (grade 1)</option><option value="kid">Kidney disease</option><option value="preg">Pregnant or breastfeeding</option></select></label>
+<label>Climate<select id="clim"><option value="500">Hot</option><option value="700">Hot and humid</option><option value="0">Moderate</option><option value="-1">Cold</option></select></label>
+<label>Place of living<select id="reg"><option value="s">South India</option><option value="n">North India</option></select></label>
+<label>Area<select id="area"><option>City</option><option>Town or village</option></select></label>
+<label>Food preference<select id="diet"><option value="v">Vegetarian</option><option value="e">Eggetarian</option><option value="nv">Non-vegetarian</option></select></label>
+</div><button id="go">Make my plan</button><p id="err" role="alert"></p></div>
+<section id="out" hidden>
+<h2>Today’s targets</h2><p id="bmi"></p><div class="grid" id="targets"></div>
+<div id="vit" class="card" style="margin-top:12px;overflow-x:auto"></div>
+<p id="advice" class="card"></p>
+<div id="planBox"><h2>Today’s meals</h2><div class="grid" id="meals"></div><p id="tot"></p></div>
+<h2>Today’s scorecard</h2><div class="card"><div id="checks"></div><p id="water"></p><progress id="bar" max="100" value="0"></progress><button id="plus">Add a glass (250 ml)</button><button id="minus">Remove a glass</button><p id="streak"></p></div>
+</section>
+<h2>Stay in the game</h2><div class="grid" id="heroes">
+<div class="card"><b>Virat Kohli</b><br>Famous for fitness-first training. Your cue: be consistent.</div>
+<div class="card"><b>MS Dhoni</b><br>Known for staying calm. Your cue: one bad meal is not a lost match.</div>
+<div class="card"><b>Smriti Mandhana</b><br>Elite opening batter. Your cue: start the day well with breakfast.</div>
+<div class="card"><b>PV Sindhu</b><br>Olympic medallist. Your cue: fuel your training, don’t starve it.</div></div>
+<p><small>This gives general estimates, not medical advice. Check with a doctor or dietitian, especially if you have a health condition or take medicines.</small></p>
+</main>
+<script>
+const $=i=>document.getElementById(i),ids=['age','sex','wt','ht','act','cond','clim','reg','area','diet'];
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// name, kcal, protein, carbs, fat, fibre (approximate, per serving)
+const F={idli:['idli (2)',120,4,25,.5,1.5],pesa:['pesarattu (1)',150,8,22,3,4],roti:['whole wheat roti (1)',100,3,18,2,3],oats:['oats bowl (40 g dry)',150,5,27,3,4],
+rice:['cooked rice (1 cup)',200,4,44,.5,1],brown:['brown rice or millet (1 cup)',190,5,39,1.5,3.5],
+sambar:['sambar (1 bowl)',130,6,18,4,5],dal:['dal (1 bowl)',150,9,20,4,5],raj:['rajma (1 bowl)',180,10,28,3,8],
+sabzi:['mixed vegetable curry + salad',120,3,14,6,5],milk:['toned milk (1 glass)',120,7,10,5,0],soy:['unsweetened soy milk (1 glass)',80,7,4,4,1],
+curd:['curd (1 bowl)',90,5,7,5,0],paneer:['paneer (50 g)',145,9,3,11,0],tofu:['tofu (100 g)',80,9,2,5,1],egg:['boiled egg (1)',75,6,.5,5,0],
+chick:['chicken curry (100 g meat)',190,25,4,8,1],fish:['fish curry (100 g fish)',160,21,4,7,1],
+chana:['roasted chana (30 g)',115,6,18,2,5],sprout:['sprouts salad (1 bowl)',110,8,18,1,5],
+banana:['banana',100,1,26,0,3],guava:['guava',60,2,13,1,5],nuts:['almonds and walnuts (15 g)',95,3,3,8,1.5]};
+let target=0,water=0;
+function make(){
+ const v={};ids.forEach(i=>v[i]=$(i).value);
+ const a=+v.age,w=+v.wt,h=+v.ht,m=v.sex=='m',c=v.cond;
+ if(!(a>=18&&a<=90&&w>=30&&w<=250&&h>=120&&h<=230)){$('err').textContent='Enter age 18–90, weight 30–250 kg and height 120–230 cm. Under 18s need a doctor’s plan.';return}
+ $('err').textContent='';put('fp',v);
+ const bmi=w/(h/100)**2,cat=bmi<18.5?'underweight':bmi<23?'healthy':bmi<25?'overweight':'obese';
+ const bmr=10*w+6.25*h-5*a+(m?5:-161),tdee=bmr*v.act,clin=c=='kid'||c=='preg';
+ let k=tdee;if(!clin){if(bmi<18.5)k+=350;else if(bmi>=23)k=Math.max(tdee-400,bmr,m?1500:1200)}
+ k=Math.round(k/10)*10;
+ const ref=Math.min(w,25*(h/100)**2),p=Math.round(ref*(+v.act>1.5?1.4:bmi>=23?1.2:1)),fat=Math.round(k*.27/9),carb=Math.round((k-p*4-fat*9)/4),fib=c=='piles'?Math.min(40,Math.max(32,Math.round(k*.014))):Math.min(40,Math.max(25,Math.round(k*.014)));
+ water=Math.round((w*35+(+v.act>1.5?500:0)+Math.max(0,+v.clim))/100)/10;
+ $('bmi').textContent=`BMI ${bmi.toFixed(1)}: ${cat} (Asian Indian cut-offs). Goal: ${clin?'follow your doctor':bmi<18.5?'gain weight gently':bmi>=23?'lose weight gently':'maintain'}.`;
+ $('targets').innerHTML=(clin?[['Water','Ask your doctor']]:[['Calories',k+' kcal'],['Protein',p+' g'],['Carbohydrates',carb+' g'],['Fats',fat+' g'],['Fibre',fib+' g'],['Water',water+' L']]).map(x=>`<div class="card big">${x[1]}<small>${x[0]}</small></div>`).join('');
+ const meno=!m&&a>50;
+ $('vit').hidden=c=='preg'||c=='kid';
+ $('vit').innerHTML='<b>Daily vitamins and minerals (ICMR-NIN 2020)</b><table cellpadding="5">'+[['Vitamin A',m?'1000 µg':'840 µg','carrot, greens'],['Vitamin C',m?'80 mg':'65 mg','amla, guava, lemon'],['Vitamin D','600 IU','sunlight, fortified milk'],['Vitamin B12','2.2 µg','milk, curd, egg, fish'],['Folate',m?'300 µg':'220 µg','greens, dals'],['Calcium','1000 mg','milk, ragi, sesame'],['Iron',m||meno?'19 mg':'29 mg','greens, chana, ragi'],['Zinc',m?'17 mg':'13.2 mg','nuts, pulses, seeds']].map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td><td>${x[2]}</td></tr>`).join('')+'</table>';
+ $('advice').textContent=({piles:'Eat more fibre (increase it gradually) with enough water through the day. Choose whole grains, dals, vegetables and fruit, and limit chips, fast food and processed snacks. Do not strain or sit long on the toilet, and avoid regular heavy lifting. See a doctor for any bleeding, pain or a lump that stays out.',diab:'Choose millets and whole pulses, avoid sweet drinks, and check sugar as advised. If you use insulin or diabetes tablets, confirm meal timing with your doctor.',bp:'Keep salt under 5 g a day. Skip pickles, papad and packaged snacks.',heart:'Limit fried food and ghee. Use little oil and eat nuts in small amounts.',pcos:'Favour high-fibre carbs, protein at each meal and regular exercise.',thy:'Use iodised salt. If you take thyroid tablets, ask how long to wait before milk or food.',lac:'Dairy is replaced with soy and tofu. Check B12 and calcium with your doctor.',kid:'Protein, water, potassium and salt limits depend on your kidney stage, so no plan is shown. Please see a renal dietitian.',preg:'Your needs change by stage, so no plan is shown. Please see your doctor or a dietitian.'}[c]||'Eat a range of colours, and sleep 7–9 hours.')+(v.area=='City'?' Limit delivery and packaged food.':' Use local seasonal vegetables and millets.')+(+v.clim>0?' In the heat, add buttermilk-style or lemon drinks without sugar.':+v.clim<0?' In cold weather, keep drinking water even if not thirsty.':'');
+ $('planBox').hidden=clin;
+ let names=['Water goal'];
+ if(!clin){
+  const lac=c=='lac',d=c=='diab',s=v.reg=='s',nv=v.diet=='nv',eg=v.diet!='v';
+  const dairy=lac?F.tofu:F.paneer,cur=lac?F.soy:F.curd,hf=d||c=='pcos'||c=='piles',grain=d||c=='pcos'?F.brown:F.rice;
+  // [meal, share, protein item, staple, sides]
+  const plan=[['Breakfast',.25,eg?F.egg:lac?F.soy:F.milk,s?(d||c=='piles'?F.pesa:F.idli):F.oats,[s?F.sambar:F.nuts]],
+  ['Lunch',.35,nv?F.chick:s?F.dal:F.raj,s?grain:F.roti,[F.sabzi,cur]],
+  ['Snacks',.12,d||c=='piles'?F.sprout:F.chana,hf?F.guava:F.banana,[]],
+  ['Dinner',.28,nv?F.fish:dairy,F.roti,[F.sabzi,F.dal]]];
+  const half=x=>Math.round(x*2)/2,clamp=(x,l,u)=>Math.min(u,Math.max(l,half(x)||l));
+  const T=[0,0,0,0,0];
+  const meals=plan.map(([n,sh,pr,st,sd])=>{
+   const sp=sd.reduce((s,f)=>s+f[2],0),sk=sd.reduce((s,f)=>s+f[1],0);
+   const q=clamp((p*sh-sp)/pr[2],.5,n=='Breakfast'&&pr==F.egg?3:2),r=clamp((k*sh-sk-q*pr[1])/st[1],.5,n=='Snacks'?2:4);
+   const list=[[q,pr],[r,st],...sd.map(f=>[1,f])];
+   list.forEach(([n,f])=>T.forEach((_,i)=>T[i]+=n*f[i+1]));
+   return [n,list]});
+  const extra=v.diet=='nv'?F.chick:eg?F.egg:dairy;
+  const gap=p-T[1];if(gap>8){const q=clamp(gap/extra[2],.5,3);meals[2][1].push([q,extra]);T.forEach((_,i)=>T[i]+=q*extra[i+1])}
+  show(meals,v);
+  names=['Breakfast','Lunch','Snacks','Dinner']}
+ target=names.length;$('out').hidden=false;track(names);
+}
+Object.assign(F,{dosa:['plain dosa (1)',135,3,23,3.5,1],upma:['upma (1 bowl)',200,5,32,6,3],poha:['poha (1 bowl)',180,4,32,4,2],peanut:['peanuts (30 g)',170,8,5,14,2.5],apple:['apple (1)',80,0,21,0,4],orange:['orange (1)',60,1,15,0,3],soya:['soya chunks curry (30 g dry)',150,15,11,5,4]});
+function show(meals,v){
+ const key='fpsw'+day(),sw=get(key)||{},T=[0,0,0,0,0];
+ const ok=k=>!(v.cond=='lac'&&['milk','curd','paneer'].includes(k))&&!(v.diet=='v'&&k=='egg')&&!(v.diet!='nv'&&['chick','fish'].includes(k))&&!(v.cond=='diab'&&k=='banana');
+ $('meals').innerHTML=meals.map(([n,l])=>`<div class="card"><h3>${n}</h3>${l.map(([q,f])=>{
+  const id=n+f[0],pick=sw[id];let g=f,a=q;
+  if(pick&&F[pick]&&ok(pick)){g=F[pick];const i=f[2]*4>=f[1]*.2&&g[2]*4>=g[1]*.2?2:1;a=Math.min(5,Math.max(.5,Math.round(q*f[i]/g[i]*2)/2))}
+  T.forEach((_,i)=>T[i]+=a*g[i+1]);
+  return `<div style="margin-bottom:10px"><b>${a} × ${g[0]}</b>${g!=f?`<br><small>instead of ${q} × ${f[0]}</small>`:''}<select data-id="${id}" aria-label="Replace ${f[0]}"><option value="">${g!=f?'Back to the original':'Not available? Pick what you have'}</option>${Object.keys(F).filter(ok).map(k=>`<option value="${k}" ${k==pick?'selected':''}>${F[k][0]}</option>`).join('')}</select></div>`}).join('')}</div>`).join('');
+ $('tot').textContent=`This plan gives about ${Math.round(T[0])} kcal, ${Math.round(T[1])} g protein, ${Math.round(T[2])} g carbs, ${Math.round(T[3])} g fat and ${Math.round(T[4])} g fibre. Food values are approximate; cooking oil and portion size change them.`;
+ $('meals').onchange=e=>{sw[e.target.dataset.id]=e.target.value;put(key,sw);show(meals,v)};
+}
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return 'fp'+d.toLocaleDateString('en-CA')};
+let log,names=[];
+function track(n){if(n)names=n;log=get(day())||{m:{},g:0};
+ $('checks').innerHTML=names[0]=='Water goal'?'':names.map(x=>`<label><input type="checkbox" data-m="${x}" ${log.m[x]?'checked':''}>I ate ${x.toLowerCase()} as planned</label>`).join('');draw()}
+function draw(){const clin=names[0]=='Water goal',L=log.g*.25,done=names.filter(x=>log.m[x]).length;
+ $('water').textContent=`Water: ${L} L`+(clin?'':` of ${water} L`);
+ const score=clin?0:Math.round((done/4*.7+Math.min(1,L/water)*.3)*100);$('bar').value=score;$('bar').hidden=clin;
+ log.s=score;put(day(),log);
+ let s=0,i=score>=80?0:1;while((get(day(i))||{}).s>=80){s++;i++}
+ $('streak').textContent=clin?'':`Today’s score: ${score}%. Streak: ${s} day${s==1?'':'s'} at 80% or more.`}
+$('checks').onchange=e=>{log.m[e.target.dataset.m]=e.target.checked;draw()};
+$('plus').onclick=()=>{log.g++;draw()};$('minus').onclick=()=>{log.g=Math.max(0,log.g-1);draw()};
+$('go').onclick=make;
+const bg=u=>{if(u)$('hero').style.background=`linear-gradient(#0008,#0008),url(${u}) center/cover`};
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{bg(r.result);put('fpbg',r.result)};r.readAsDataURL(f)};
+bg(get('fpbg'));
+const saved=get('fp');if(saved){ids.forEach(i=>$(i).value=saved[i]);make()}
+</script></body></html>
